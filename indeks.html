@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Scan Pro - AI Environmental & Digital Literacy Platform</title>
+
+    <meta name="description"
+        content="Eco Scan: Smart Environmental Literacy melalui Fitur EcoReality untuk Identifikasi Material dan Validasi Misinformasi Lingkungan Berbasis Digital.">
+    <meta name="author" content="Imam Al Ghozi, Hayfa Azalia Rayana, Muhamad Rafli Hidayat - Universitas Telkom">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        emerald: { 500: '#00A86B', 600: '#00905C' },
+                        cyber: { 400: '#26E6FF', 500: '#00E5FF' },
+                        darkslate: '#0F172A'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        [data-theme="dark"] {
+            --bg-main: #0B0F19;
+            --text-main: #F1F5F9;
+        }
+
+        [data-theme="dark"] .glass-card {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            color: #F1F5F9;
+        }
+
+        body {
+            background-color: #F8FAFC;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        [data-theme="dark"] body {
+            background-color: var(--bg-main);
+        }
+
+        @keyframes laserWave {
+            0% {
+                top: 0%;
+                opacity: 0.9;
+            }
+
+            50% {
+                top: 100%;
+                opacity: 0.9;
+            }
+
+            100% {
+                top: 0%;
+                opacity: 0.9;
+            }
+        }
+
+        .laser-scanner-line {
+            animation: laserWave 2.5s infinite linear;
+        }
+
+        .cursor-ambient-glow {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 229, 255, 0.04) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+    <div id="engine-preloader"
+        class="fixed inset-0 bg-slate-950 z-50 flex flex-col items-center justify-center text-white transition-opacity duration-500">
+        <div class="relative w-20 h-20 mb-6">
+            <div class="absolute inset-0 rounded-full border-4 border-cyan-500/20"></div>
+            <div class="absolute inset-0 rounded-full border-4 border-t-emerald-500 border-r-cyan-500 animate-spin">
+            </div>
+            <div class="absolute inset-0 flex items-center justify-center font-black text-xl text-cyan-400">ES</div>
+        </div>
+        <h2
+            class="text-sm font-mono tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 font-bold uppercase">
+            Eco Scan AI Core Platform</h2>
+        <p class="text-[11px] text-slate-500 mt-1 font-mono">Mengonfigurasi 4 Jenis Sampah Makro & Hub Komunitas
+            Kreatif...</p>
+    </div>
+
+    <div class="cursor-ambient-glow" id="mouse-glow-element"></div>
+
+    <nav class="glass-card sticky top-0 z-40 px-6 py-2 flex justify-between items-center shadow-xs border-b">
+        <div class="flex items-center gap-3">
+            <img src="logo.png" alt="Eco Scan Brand Logo" class="w-9 h-9 object-contain rounded-xl shadow-xs"
+                onerror="this.onerror=null; this.src='https://via.placeholder.com/36?text=ES';">
+            <div>
+                <span class="font-extrabold text-base tracking-tight block">Eco<span
+                        class="text-emerald-500">Scan</span> Pro</span>
+                <span class="text-[9px] text-slate-400 font-mono block tracking-wider uppercase font-bold">AI
+                    Environmental Assistant</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <button onclick="toggleSystemThemeMode()"
+                class="p-2 rounded-xl hover:bg-slate-200/50 text-slate-500 transition" aria-label="Toggle Theme">
+                <i class="fa-solid fa-circle-half-stroke text-sm"></i>
+            </button>
+            <div class="flex items-center gap-2 border bg-white/50 px-3 py-1.5 rounded-xl text-xs font-bold shadow-xs">
+                <div
+                    class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]">
+                    IA</div>
+                <span class="hidden sm:inline">Imam Al Ghozi</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-6 grid lg:grid-cols-12 gap-6 flex-1 items-start">
+
+        <aside class="lg:col-span-3 flex flex-col gap-4">
+            <div class="glass-card rounded-2xl p-4 shadow-xs space-y-3">
+                <div class="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase font-mono">
+                    <span>Poin Tabungan Desa</span>
+                    <span
+                        class="text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded font-black tracking-wide uppercase"><i
+                            class="fa-solid fa-medal mr-1"></i>Eco Master</span>
+                </div>
+                <div class="flex justify-between items-end">
+                    <div>
+                        <span class="text-[11px] text-slate-400 block leading-none">Dompet Insentif</span>
+                        <strong class="text-2xl font-black text-slate-900 leading-none" id="sidebar-eco-points">2,450
+                            <span class="text-xs font-normal text-slate-400">Pts</span></strong>
+                    </div>
+                    <span
+                        class="text-[9px] bg-cyan-500/10 text-cyan-600 px-2 py-0.5 rounded-full font-bold font-mono">+540
+                        Poin</span>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-2 shadow-xs flex flex-col gap-0.5 text-xs font-bold text-slate-600"
+                id="spa-router-menu">
+                <button onclick="switchPlatformActiveTab('scanner')" id="btn-tab-scanner"
+                    class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-emerald-600 text-white shadow-sm transition">
+                    <span class="flex items-center gap-3.5"><i class="fa-solid fa-camera-retro text-sm"></i> 01. AI
+                        Omni-Scanner & AR</span>
+                    <i class="fa-solid fa-chevron-right text-[10px] opacity-70"></i>
+                </button>
+                <button onclick="switchPlatformActiveTab('ecoreality')" id="btn-tab-ecoreality"
+                    class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-200/40 transition">
+                    <span class="flex items-center gap-3.5"><i class="fa-solid fa-shield-halved text-sm"></i> 02.
+                        EcoReality AI Hub</span>
+                    <i class="fa-solid fa-chevron-right text-[10px] opacity-70"></i>
+                </button>
+                <button onclick="switchPlatformActiveTab('dashboard')" id="btn-tab-dashboard"
+                    class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-200/40 transition">
+                    <span class="flex items-center gap-3.5"><i class="fa-solid fa-chart-pie text-sm"></i> 03. Dashboard
+                        & Urgensi</span>
+                    <i class="fa-solid fa-chevron-right text-[10px] opacity-70"></i>
+                </button>
+                <button onclick="switchPlatformActiveTab('community')" id="btn-tab-community"
+                    class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-200/40 transition">
+                    <span class="flex items-center gap-3.5"><i class="fa-solid fa-users text-sm"></i> 04. Komunitas
+                        Kreatif</span>
+                    <i class="fa-solid fa-chevron-right text-[10px] opacity-70"></i>
+                </button>
+                <button onclick="switchPlatformActiveTab('education')" id="btn-tab-education"
+                    class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-200/40 transition">
+                    <span class="flex items-center gap-3.5"><i class="fa-solid fa-graduation-cap text-sm"></i> 05. Hub
+                        Literasi & Quiz</span>
+                    <i class="fa-solid fa-chevron-right text-[10px] opacity-70"></i>
+                </button>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 border border-slate-200 space-y-2">
+                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Simulasi Objek Lensa
+                    Kamera:</label>
+                <select id="trash-type-selector"
+                    class="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-500 text-slate-700">
+                    <option value="organik">Sisa Makanan & Dedaunan (Organik)</option>
+                    <option value="anorganik">Botol Plastik & Kaleng Bekas (Anorganik)</option>
+                    <option value="b3">Baterai Bekas & Limbah Medis (B3)</option>
+                    <option value="residu">Popok Sekali Pakai & Tisu Kotor (Residu)</option>
+                </select>
+            </div>
+        </aside>
+
+        <main class="lg:col-span-9 w-full min-h-[550px] flex flex-col gap-6">
+
+            <div id="view-panel-scanner" class="spa-view-panel space-y-6">
+                <div class="grid md:grid-cols-12 gap-6 items-stretch">
+                    <div class="md:col-span-5 glass-card rounded-3xl p-4 flex flex-col justify-between border">
+                        <div>
+                            <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2 mb-1"><i
+                                    class="fa-solid fa-camera text-emerald-500"></i> AI Visual Waste Core Classifier
+                            </h3>
+                            <p class="text-[11px] text-slate-400 mb-4">Deteksi cerdas 4 klasifikasi sampah makro untuk
+                                optimalisasi penanganan tim kebersihan desa.</p>
+                        </div>
+
+                        <div
+                            class="flex-1 min-h-[260px] bg-slate-950 rounded-2xl relative overflow-hidden border border-slate-800 flex flex-col items-center justify-center">
+                            <div
+                                class="absolute inset-8 border border-dashed border-cyan-400/20 rounded-xl pointer-events-none z-10">
+                            </div>
+                            <div
+                                class="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent laser-line pointer-events-none shadow-[0_0_10px_#00e5ff] z-10">
+                            </div>
+
+                            <div id="hardware-camera-mount" class="w-full h-full object-cover"></div>
+
+                            <div class="absolute bottom-3 inset-x-3 z-20">
+                                <button onclick="executeMacroTrashClassifierEngine()"
+                                    class="w-full py-2.5 bg-gradient-to-r from-emerald-500 to-cyan-500 text-white font-black text-[9px] uppercase tracking-widest rounded-xl text-center shadow-lg block hover:opacity-90 active:scale-95 transition">
+                                    <i class="fa-solid fa-bolt mr-1"></i> Jalankan Pengenalan Objek AI
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-7 bg-white rounded-3xl p-5 border shadow-xs flex flex-col justify-between">
+                        <div class="flex justify-between items-center border-b pb-3 mb-3">
+                            <div>
+                                <h3 class="font-black text-slate-900 text-sm">EcoVision Overlay 4-Kategori Analysis</h3>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Umpan Balik
+                                    Karakteristik, Degradasi Waktu, & Solusi Daur Ulang</p>
+                            </div>
+                            <div id="score-badge-box"
+                                class="w-11 h-11 rounded-2xl bg-slate-50 flex flex-col items-center justify-center border transition-all duration-300">
+                                <span class="text-[8px] font-bold text-slate-400 uppercase leading-none">Rating</span>
+                                <span class="text-sm font-black text-slate-900 mt-0.5" id="output-eco-score">--</span>
+                            </div>
+                        </div>
+
+                        <div id="scanner-output-viewport"
+                            class="flex-1 flex flex-col justify-center text-center text-slate-400 text-xs py-8">
+                            <i class="fa-solid fa-expand text-3xl opacity-20 animate-bounce mb-2"></i>
+                            <p class="max-w-xs mx-auto">Silakan pilih spesimen objek sampah pada bilah menu kiri, lalu
+                                ketuk tombol Jalankan Pengenalan Objek AI.</p>
+                        </div>
+
+                        <div id="embedded-routing-card" class="mt-3 pt-3 border-t hidden">
+                            <div
+                                class="bg-slate-900 text-white rounded-xl p-3 flex justify-between items-center font-mono text-xs shadow-md">
+                                <div class="flex items-center gap-3">
+                                    <i class="fa-solid fa-map-location-dot text-cyan-400 text-lg"></i>
+                                    <div>
+                                        <span class="text-[9px] text-slate-500 block font-bold tracking-wider">DEPO
+                                            PENANGANAN PETUGAS</span>
+                                        <span class="text-slate-200" id="router-depot-name">--</span>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-emerald-400 font-bold text-sm block"
+                                        id="router-depot-distance">--</span>
+                                    <span class="text-[9px] text-slate-500 bg-slate-800 px-1.5 py-0.5 rounded"><i
+                                            class="fa-solid fa-truck"></i> Alokasi</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-panel-ecoreality" class="spa-view-panel space-y-6 hidden">
+                <div class="glass-card rounded-3xl p-6 border shadow-xs space-y-4">
+                    <div class="border-b pb-3">
+                        <h3 class="font-black text-slate-900 text-lg tracking-tight">EcoReality AI Misinformation Engine
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Penghancur skeptisisme warga desa melalui validasi
+                            mitos lingkungan siber dan edukasi digital berdasar data KLHK.</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide">Masukkan Klaim /
+                            Mitos Lingkungan Media Sosial:</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="ecoreality-search-query"
+                                placeholder="Contoh: Menimbun sisa makanan di pekarangan rumah bebas polusi atmosfer..."
+                                class="flex-1 bg-white border rounded-xl p-3 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500 shadow-2xs font-medium">
+                            <button onclick="executeEcoRealityFactCheckEngine()"
+                                class="bg-slate-900 text-white font-bold px-6 rounded-xl text-xs hover:bg-slate-800 active:scale-95 transition tracking-wider uppercase">Uji
+                                Validasi AI</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 text-[10px] font-bold text-slate-500">
+                        <span class="py-1">Rekomendasi Uji:</span>
+                        <button onclick="presetEcoRealityQuery('Semua jenis sampah plastik murni bisa didaur ulang')"
+                            class="bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-md transition">"Semua plastik
+                            bisa didaur ulang"</button>
+                        <button
+                            onclick="presetEcoRealityQuery('Membakar sampah daun kering di pekarangan rumah bebas polusi berbahaya')"
+                            class="bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-md transition">"Membakar sampah
+                            daun aman"</button>
+                    </div>
+
+                    <div id="ecoreality-output-matrix"
+                        class="border border-slate-100 rounded-2xl p-4 bg-slate-50/50 hidden space-y-4"></div>
+                </div>
+            </div>
+
+            <div id="view-panel-dashboard" class="spa-view-panel space-y-6 hidden">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border shadow-2xs text-center">
+                        <span class="text-[10px] font-bold text-slate-400 block uppercase mb-1">Total Pemilahan
+                            Valid</span>
+                        <strong class="text-2xl font-black text-slate-900">42 <span
+                                class="text-xs font-normal text-slate-400">Kali</span></strong>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border shadow-2xs text-center">
+                        <span class="text-[10px] font-bold text-slate-400 block uppercase mb-1">Carbon Saved
+                            Terhitung</span>
+                        <strong class="text-2xl font-black text-emerald-600">18.4 <span
+                                class="text-xs font-normal text-slate-400">kg CO₂</span></strong>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border shadow-2xs text-center">
+                        <span class="text-[10px] font-bold text-slate-400 block uppercase mb-1">Eco Poin
+                            Terkumpul</span>
+                        <strong class="text-2xl font-black text-cyan-600">540 <span
+                                class="text-xs font-normal text-slate-400">Pts</span></strong>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border shadow-2xs text-center">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Badge Level Saya</span>
+                        <strong class="text-sm font-black text-amber-500 block mt-1.5"><i class="fa-solid fa-leaf"></i>
+                            Eco Beginner</strong>
+                    </div>
+                </div>
+
+                <div class="glass-card p-5 rounded-3xl border shadow-xs space-y-3">
+                    <div class="flex items-center justify-between border-b pb-2">
+                        <h4
+                            class="font-black text-slate-900 text-xs uppercase tracking-wider text-red-600 flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation animate-pulse"></i> Global & National Waste
+                            Urgency Monitor
+                        </h4>
+                        <span
+                            class="text-[9px] bg-slate-100 text-slate-400 font-mono px-2 py-0.5 rounded font-bold">Katadata
+                            Databoks & UAJY</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center text-xs">
+                        <div class="bg-white p-2.5 rounded-xl border"><span
+                                class="text-[9px] text-slate-400 block font-bold uppercase">1. China</span><strong
+                                class="font-mono text-slate-800">359.1M Ton</strong></div>
+                        <div class="bg-white p-2.5 rounded-xl border"><span
+                                class="text-[9px] text-slate-400 block font-bold uppercase">2. Amerika
+                                Serikat</span><strong class="font-mono text-slate-800">265.2M Ton</strong></div>
+                        <div class="bg-white p-2.5 rounded-xl border"><span
+                                class="text-[9px] text-slate-400 block font-bold uppercase">3. India</span><strong
+                                class="font-mono text-slate-800">189.8M Ton</strong></div>
+                        <div class="bg-white p-2.5 rounded-xl border"><span
+                                class="text-[9px] text-slate-400 block font-bold uppercase">4. Brasil</span><strong
+                                class="font-mono text-slate-800">79.1M Ton</strong></div>
+                        <div class="bg-red-50/50 p-2.5 rounded-xl border border-red-200"><span
+                                class="text-[9px] text-red-600 block font-black uppercase"><i
+                                    class="fa-solid fa-flag"></i> 5. INDONESIA</span><strong
+                                class="font-mono text-red-700 font-extrabold">Puluhan Juta Ton</strong></div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 leading-normal italic mt-1">
+                        * Indonesia menempati urutan 5 besar produsen limbah dunia. Keberadaan fasilitas pembuangan
+                        masif seperti TPST Bantargebang yang mengendapkan jutaan ton muatan aktif memicu kebutuhan
+                        mendesak aksi tata kelola sirkular tingkat hulu rumah tangga.
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 rounded-3xl border shadow-xs space-y-3">
+                    <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-slate-500"><i
+                            class="fa-solid fa-ranking-star"></i> Top Papan Peringkat (Leaderboard) Eco Hero Nasional
+                    </h4>
+                    <div class="grid sm:grid-cols-3 gap-3 text-xs">
+                        <div
+                            class="p-3 bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl border border-amber-200 flex justify-between items-center">
+                            <div><span class="font-bold text-slate-900 block">1. Imam Al Ghozi</span><span
+                                    class="text-[10px] text-slate-400 font-mono">Telkom University</span></div>
+                            <strong class="font-mono text-amber-600">580 Pts</strong>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border flex justify-between items-center">
+                            <div><span class="font-bold text-slate-900 block">2. Hayfa Azalia R.</span><span
+                                    class="text-[10px] text-slate-400 font-mono">Telkom University</span></div>
+                            <strong class="font-mono text-slate-600">540 Pts</strong>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border flex justify-between items-center">
+                            <div><span class="font-bold text-slate-900 block">3. Muhamad Rafli H.</span><span
+                                    class="text-[10px] text-slate-400 font-mono">Telkom University</span></div>
+                            <strong class="font-mono text-slate-600">480 Pts</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-panel-community" class="spa-view-panel space-y-6 hidden">
+                <div class="glass-card rounded-3xl p-6 border shadow-xs space-y-4">
+                    <div class="border-b pb-3">
+                        <h3 class="font-black text-slate-900 text-lg tracking-tight">Komunitas Kreativitas Anak Bangsa
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Mengubah limbah organik dan anorganik mentah perdesaan
+                            menjadi produk kriya seni bernilai jual sirkular tinggi.</p>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4 text-xs">
+                        <div class="p-4 bg-white rounded-2xl border space-y-3 shadow-2xs">
+                            <div class="flex items-center gap-2 text-emerald-600 font-bold"><i
+                                    class="fa-solid fa-seedling"></i> <span>Cluster Organik: Eco-Enzyme & Kompos
+                                    Premium</span></div>
+                            <p class="text-slate-500 leading-relaxed text-[11px]">Sisa kulit buah jeruk, nanas, dan
+                                sayur segar diolah kelompok karang taruna desa melewati fermentasi 3 bulan guna
+                                menghasilkan cairan pembersih alami multifungsi bebas residu kimia.</p>
+                            <span
+                                class="inline-block px-2.5 py-0.5 font-mono text-[10px] bg-emerald-50 text-emerald-700 rounded-sm font-bold">Project
+                                Berjalan: Sektor Gawi Mandiri</span>
+                        </div>
+                        <div class="p-4 bg-white rounded-2xl border space-y-3 shadow-2xs">
+                            <div class="flex items-center gap-2 text-cyan-600 font-bold"><i
+                                    class="fa-solid fa-shirt"></i> <span>Cluster Anorganik: Kriya Tekstil Serat
+                                    Plastik</span></div>
+                            <p class="text-slate-500 leading-relaxed text-[11px]">Pencacahan botol polimer PET murni
+                                ditenun ulang berkolaborasi dengan pengrajin lokal untuk diubah menjadi produk bernilai
+                                guna seperti tas belanja rajut, dompet koin tahan air, dan rompi pelindung.</p>
+                            <span
+                                class="inline-block px-2.5 py-0.5 font-mono text-[10px] bg-cyan-50 text-cyan-700 rounded-sm font-bold">Project
+                                Berjalan: UKM Kreatif Kalimantan</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-panel-education" class="spa-view-panel space-y-6 hidden">
+                <div class="grid md:grid-cols-12 gap-6 items-stretch">
+                    <div class="md:col-span-7 bg-white p-5 rounded-3xl border shadow-xs flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <h4 class="font-black text-slate-900 text-xs uppercase tracking-wider text-emerald-600"><i
+                                    class="fa-solid fa-circle-question"></i> Evaluasi Modul Kuis Kriteria Polimer</h4>
+                            <div class="p-4 bg-slate-50 border rounded-2xl text-xs space-y-3" id="quiz-question-box">
+                                <p class="font-bold text-slate-800">Pertanyaan: Jenis klasifikasi sampah manakah yang
+                                    jika ditimbun secara anaerobik tanpa oksigen akan melepaskan gas metana berbahaya ke
+                                    atmosfer siber bumi?</p>
+                                <div class="flex flex-col gap-2 font-medium">
+                                    <button onclick="evaluateQuizAnswerOption(true)"
+                                        class="w-full text-left p-2.5 bg-white border rounded-xl hover:bg-slate-100 transition">A.
+                                        Sampah Organik (Limbah Basah)</button>
+                                    <button onclick="evaluateQuizAnswerOption(false)"
+                                        class="w-full text-left p-2.5 bg-white border rounded-xl hover:bg-slate-100 transition">B.
+                                        Sampah Anorganik (Polimer Plastik)</button>
+                                    <button onclick="evaluateQuizAnswerOption(false)"
+                                        class="w-full text-left p-2.5 bg-white border rounded-xl hover:bg-slate-100 transition">C.
+                                        Sampah Residu (Popok Sekali Pakai)</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="quiz-feedback-banner" class="mt-4 text-xs font-bold hidden"></div>
+                    </div>
+
+                    <div
+                        class="md:col-span-5 glass-card rounded-3xl p-4 border shadow-xs flex flex-col justify-between">
+                        <div class="flex items-center gap-2 border-b pb-2 mb-2">
+                            <i class="fa-solid fa-robot text-emerald-500"></i>
+                            <h4 class="font-bold text-slate-900 text-xs uppercase tracking-wide">Ask EcoAI Chatbot</h4>
+                        </div>
+                        <div id="chatbot-message-window"
+                            class="text-[11px] space-y-2 flex-1 max-h-40 overflow-y-auto mb-2 pr-1">
+                            <div class="bg-white p-2 rounded-xl border border-slate-100 text-slate-600"><span
+                                    class="font-bold text-emerald-600 block mb-0.5">EcoAI Assistant:</span>Halo Imam!
+                                Ada pertanyaan taktis mengenai cara pemilahan sampah Residu atau ekstraksi kreatif
+                                limbah organik hari ini?</div>
+                        </div>
+                        <div class="flex gap-1">
+                            <input type="text" id="chatbot-input-field" placeholder="Ketik pertanyaan sirkular..."
+                                class="flex-1 bg-white border rounded-lg p-2 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                            <button onclick="triggerChatbotResponseEngine()"
+                                class="px-3 bg-slate-900 text-white rounded-lg text-xs hover:bg-slate-800 transition"><i
+                                    class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('engine-preloader');
+                if (loader) loader.remove();
+            }, 1000);
+        });
+
+        const ambientGlow = document.getElementById('mouse-glow-element');
+        window.addEventListener('mousemove', (e) => {
+            if (ambientGlow) {
+                ambientGlow.style.left = e.clientX + 'px';
+                ambientGlow.style.top = e.clientY + 'px';
+            }
+        });
+
+        function switchPlatformActiveTab(targetTabId) {
+            document.querySelectorAll('.spa-view-panel').forEach(panel => panel.classList.add('hidden'));
+            const menuContainer = document.getElementById('spa-router-menu');
+            menuContainer.querySelectorAll('button').forEach(btn => {
+                btn.className = "flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-200/40 transition";
+            });
+
+            document.getElementById(`view-panel-${targetTabId}`).classList.remove('hidden');
+            const targetBtn = document.getElementById(`btn-tab-${targetTabId}`);
+            targetBtn.className = "flex items-center justify-between px-3 py-2.5 rounded-xl bg-emerald-600 text-white shadow-sm transition";
+        }
+
+        function toggleSystemThemeMode() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            document.documentElement.setAttribute('data-theme', currentTheme === 'dark' ? 'light' : 'dark');
+        }
+
+        // INTERNAL CLUSTER DATA MATRIX FOR 4 MACRO TRASH CATEGORIES
+        const macroTrashDatabase = {
+            organik: {
+                name: "SAMPAH ORGANIK (SISA BIODEGRADABLE)",
+                material: "Karbohidrat, Selulosa, Nitrogen Kompleks Sisa Organisme",
+                category: "Wadah Hijau 🟢 - Mudah Membusuk Alami",
+                recyclable: "Ya (100%), Sangat Optimal Dijadikan Pupuk Cair / Kompos Premium",
+                decomposition: "1 Sampai 3 Minggu Saja",
+                destination: "DEPO KOMPOSTING / RUMAH BUDIDAYA MAGGOT DESA",
+                points: "+15 Poin Kelestarian",
+                score: "A+",
+                distance: "400 Meter",
+                depot: "Rumah Kompos Kelompok Tani Sektor Gawi",
+                carbon: { reduction: "0.45 kg CO₂ Residu", water: "12 Liter Air Tanah Terselamatkan", energy: "Komposting Alami" }
+            },
+            anorganik: {
+                name: "SAMPAH ANORGANIK (MAN-MADE MATERIAL)",
+                material: "Polimer Sintetis Plastik (PET/HDPE), Aluminium, Besi Kaku",
+                category: "Wadah Kuning 🟡 - Tidak Bisa Membusuk Alami",
+                recyclable: "Ya, Bernilai Ekonomi Sirkular Tinggi untuk Industri Kreatif",
+                decomposition: "100 Sampai 500 Tahun",
+                destination: "DEPO UTAMA MITRA BANK SAMPAH UNIT DESA",
+                points: "+20 Poin Sirkular",
+                score: "A",
+                distance: "1.2 Km",
+                depot: "Bank Sampah Mitra Sektor Kelompok Kalimantan",
+                carbon: { reduction: "0.35 kg CO₂", water: "3 Liter Air Baku", energy: "0.12 kWh Energi Listrik" }
+            },
+            b3: {
+                name: "SAMPAH B3 (BAHAN BERBAHAYA & BERACUN)",
+                material: "Logam Berat Korosif Kadmium, Merkuri, Litium, & Timbal",
+                category: "Wadah Merah 🔴 - Toksik & Reaktif Berbahaya",
+                recyclable: "Tidak Bisa Didaur Ulang Standar (Wajib Penanganan Khusus)",
+                decomposition: "Selamanya Bersifat Racun / Merusak Sel Mineral Tanah",
+                destination: "BUNKER ISOLASI TPS-B3 KHUSUS KAWASAN SEKTOR",
+                points: "+35 Poin Penyelamatan",
+                score: "ALERT",
+                distance: "3.5 Km",
+                depot: "Bunker Penampungan B3 Sektoral Terisolasi",
+                carbon: { reduction: "1.20 kg CO₂ Ekstraksi", water: "85 Liter Sumur Air Terjaga", energy: "Penanganan Khusus" }
+            },
+            residu: {
+                name: "SAMPAH RESIDU (NON-RECYCLABLE COMSUMPTION)",
+                material: "Komposit Pembalut, Popok Sekali Pakai, Tisu Kotor, & Puntung Rokok",
+                category: "Wadah Abu-Abu / Kotak Khusus Pihak Kebersihan Desa 🔘",
+                recyclable: "Tidak Bisa Didaur Ulang (Hanya Ditampung Terkontrol)",
+                decomposition: "Ratusan Tahun Menahan Lapisan Komposit",
+                destination: "PIHAK KEBERSIHAN DESA MENUJU TPA UTAMA SEKTORAL",
+                points: "+2 Poin Sortir",
+                score: "D",
+                distance: "Peti Angkut Pihak Kebersihan",
+                depot: "Truk Angkut Armada Dinas Kebersihan Hulu",
+                carbon: { reduction: "0.02 kg CO₂", water: "Minimalis Efek", energy: "Isolasi TPA" }
+            }
+        };
+
+        function executeMacroTrashClassifierEngine() {
+            const key = document.getElementById('trash-type-selector').value;
+            const data = macroTrashDatabase[key];
+            const viewport = document.getElementById('scanner-output-viewport');
+            const scoreText = document.getElementById('output-eco-score');
+            const scoreBox = document.getElementById('score-badge-box');
+            const routerCard = document.getElementById('embedded-routing-card');
+
+            viewport.innerHTML = `
+                <div class="text-center py-10 space-y-2 font-mono text-[11px] text-emerald-600 font-bold animate-pulse">
+                    <div class="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                    <span>ECOVISION: CLASSIFYING 4-MACRO TRASH PARAMETERS...</span>
+                </div>
+            `;
+
+            setTimeout(() => {
+                viewport.innerHTML = `
+                    <div class="space-y-4 text-left text-xs text-slate-700">
+                        <div class="p-4 bg-slate-900 text-white rounded-2xl font-mono text-[11px] space-y-2 shadow-md">
+                            <div class="flex justify-between border-b border-slate-800 pb-1.5 font-bold text-cyan-400">
+                                <span>📷 ECOVISION AI DETECTED: 4-KATEGORI</span>
+                                <span>${data.name}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 pt-1">
+                                <div><span class="text-slate-500 block text-[9px] font-bold">KOMPOSISI MATERIAL</span><strong>${data.material}</strong></div>
+                                <div><span class="text-slate-500 block text-[9px] font-bold">KLASIFIKASI WADAH</span><strong>${data.category}</strong></div>
+                                <div><span class="text-slate-500 block text-[9px] font-bold">DAUR ULANG / AKSI</span><strong class="text-emerald-400">${data.recyclable}</strong></div>
+                                <div><span class="text-slate-500 block text-[9px] font-bold">ESTIMASI DEGRADASI</span><strong class="text-amber-500">${data.decomposition}</strong></div>
+                                <div><span class="text-slate-500 block text-[9px] font-bold">ALOKASI DISTRIBUSI</span><strong>${data.destination}</strong></div>
+                                <div><span class="text-slate-500 block text-[9px] font-bold">INSENTIF ECO POIN</span><strong class="text-cyan-400">${data.points}</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-emerald-50/60 border border-emerald-200 rounded-xl space-y-2">
+                            <span class="text-[9px] font-black uppercase bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-sm w-fit block"><i class="fa-solid fa-leaf"></i> Kalkulator Reduksi Jejak Karbon Dampak</span>
+                            <div class="grid grid-cols-3 gap-2 text-center text-[10px] font-mono font-bold text-slate-700">
+                                <div class="bg-white p-2 rounded-lg border border-emerald-100"><span>Mengurangi</span><strong class="block text-emerald-600 mt-0.5">${data.carbon.reduction}</strong></div>
+                                <div class="bg-white p-2 rounded-lg border border-emerald-100"><span>Menghemat</span><strong class="block text-cyan-600 mt-0.5">${data.carbon.water}</strong></div>
+                                <div class="bg-white p-2 rounded-lg border border-emerald-100"><span>Efek Energi</span><strong class="block text-amber-600 mt-0.5">${data.carbon.energy}</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                scoreText.innerText = data.score;
+                scoreBox.className = `w-11 h-11 rounded-2xl flex flex-col items-center justify-center border font-black ${key === 'b3' || key === 'residu' ? 'bg-red-100 border-red-300 text-red-700' : 'bg-emerald-100 border-emerald-300 text-emerald-700'} animate-bounce`;
+
+                routerCard.classList.remove('hidden');
+                document.getElementById('router-depot-name').innerText = data.depot;
+                document.getElementById('router-depot-distance').innerText = data.distance;
+
+                if (key === 'organik') document.getElementById('sidebar-eco-points').innerHTML = `2,465 <span class="text-xs font-normal text-slate-400">Pts</span>`;
+            }, 1000);
+        }
+
+        function presetEcoRealityQuery(text) {
+            document.getElementById('ecoreality-search-query').value = text;
+            executeEcoRealityFactCheckEngine();
+        }
+
+        function executeEcoRealityFactCheckEngine() {
+            const query = document.getElementById('ecoreality-search-query').value.toLowerCase();
+            const matrix = document.getElementById('ecoreality-output-matrix');
+            if (!query.trim()) return;
+
+            matrix.classList.remove('hidden');
+            matrix.innerHTML = `<div class="text-center py-4 font-mono text-xs animate-pulse text-slate-400">ECOREALITY CORE ANALYSIS...</div>`;
+
+            setTimeout(() => {
+                let status = "❌ HOAKS LINGKUNGAN";
+                let confidence = "97%";
+                let explanation = "Tidak semua material plastik murni bisa diproses daur ulang secara seragam. Hanya beberapa resin berkode spesifik (seperti PET #1 dan HDPE #2) yang saat ini ditopang oleh kesiapan infrastruktur sirkular hulu domestik di kawasan Indonesia.";
+                let references = "KLHK Lestari, Plastic Smart Cities WWF Indonesia Hub.";
+
+                if (query.includes("bakar") || query.includes("daun")) {
+                    status = "❌ HOAKS BERBAHAYA";
+                    confidence = "99%";
+                    explanation = "Membakar daun kering secara terbuka melepaskan senyawa hidrokarbon aromatik polisiklik beracun serta partikulat makro merusak paru-paru, sekaligus menghilangkan kesempatan unsur hara tanah terurai secara alami.";
+                    references = "Badan Pengendalian Lingkungan Hidup (BPLH), Jurnal Riset Sains Atmosfer.";
+                }
+
+                matrix.innerHTML = `
+                    <div class="grid grid-cols-2 gap-4 border-b pb-3 items-center">
+                        <div><span class="text-[9px] text-slate-400 block mb-0.5">Status Validasi</span><span class="px-2 py-0.5 rounded border font-black text-xs bg-red-100 text-red-800 border-red-300">${status}</span></div>
+                        <div class="text-right"><span class="text-[9px] text-slate-400 block mb-0.5">Confidence Rate</span><strong class="font-mono text-slate-900 text-sm">${confidence}</strong></div>
+                    </div>
+                    <div class="text-xs space-y-2.5 text-slate-700 leading-relaxed">
+                        <div><span class="text-[9px] font-black uppercase text-slate-400 block mb-0.5"><i class="fa-solid fa-brain text-emerald-600"></i> Penjelasan Ilmiah AI Engine</span><p class="font-medium">${explanation}</p></div>
+                        <div class="p-2.5 bg-white border rounded-xl"><span class="text-[9px] font-black uppercase text-slate-400 block mb-0.5"><i class="fa-solid fa-bookmark text-cyan-600"></i> Referensi Kredibel</span><p class="font-mono text-[10px] text-slate-500">${references}</p></div>
+                    </div>
+                `;
+            }, 1000);
+        }
+
+        function evaluateQuizAnswerOption(isCorrect) {
+            const banner = document.getElementById('quiz-feedback-banner');
+            banner.classList.remove('hidden');
+            if (isCorrect) {
+                banner.className = "mt-4 text-xs font-bold p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl";
+                banner.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> Jawaban Benar! Penimbunan sampah organik secara anaerobik (kedap udara) memicu pembentukan gas metana (CH₄) yang berdaya rusak jauh lebih kuat terhadap lapisan atmosfer dibanding karbon dioksida sisa pabrik.`;
+                document.getElementById('sidebar-eco-points').innerHTML = `2,550 <span class="text-xs font-normal text-slate-400">Pts</span>`;
+            } else {
+                banner.className = "mt-4 text-xs font-bold p-3 bg-red-50 border border-red-200 text-red-800 rounded-xl";
+                banner.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5"></i> Jawaban Kurang Tepat. Ingat kembali efek pembusukan material basah sisa makanan!`;
+            }
+        }
+
+        function triggerChatbotResponseEngine() {
+            const input = document.getElementById('chatbot-input-field');
+            const chatWindow = document.getElementById('chatbot-message-window');
+            if (!input.value.trim()) return;
+
+            chatWindow.innerHTML += `<div class="text-right text-slate-500 mt-1"><span class="font-bold text-cyan-600 block text-[9px]">Anda:</span>${input.value}</div>`;
+            const query = input.value.toLowerCase();
+            input.value = "";
+
+            setTimeout(() => {
+                let reply = "Maaf, parameter inferensi AI Assistant memerlukan identifikasi visual objek makro hulu.";
+                if (query.includes("residu") || query.includes("popok")) {
+                    reply = "Sampah residu seperti popok dan tisu kotor tidak bisa didaur ulang karena kontaminasi biologi berat. Lapisan kompositnya wajib dipisahkan di wadah khusus untuk langsung diangkut petugas ke TPA terkontrol.";
+                } else if (query.includes("organik") || query.includes("kreatif")) {
+                    reply = "Limbah organik mentah di perdesaan bisa diolah secara kreatif melalui cluster komunitas menjadi Eco-Enzyme serbaguna atau difermentasi menjadi pupuk cair organik bernilai ekonomi sirkular.";
+                }
+                chatWindow.innerHTML += `<div class="bg-white p-2.5 rounded-xl border border-slate-100 text-slate-600 mt-1 shadow-3xs"><span class="font-bold text-emerald-600 block mb-0.5">EcoAI Assistant:</span>${reply}</div>`;
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            }, 800);
+        }
+    </script>
+</body>
+
+</html>
